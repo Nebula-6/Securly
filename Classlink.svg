@@ -1,47 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" viewBox="0 0 1920 1080">
-    <foreignObject id="fo" width="1920" height="1080" x="0" y="0">
-        <xhtml:html xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;margin:0;padding:0;">
-            <xhtml:head>
-                <xhtml:style>
-                    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-                    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-                    iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-                </xhtml:style>
-            </xhtml:head>
-            <xhtml:body>
-                <xhtml:iframe id="fm" src="about:blank"
-                              allow="autoplay; fullscreen; microphone; camera; clipboard-read; clipboard-write; gamepad; display-capture"
-                              allowfullscreen="allowfullscreen"></xhtml:iframe>
-                <xhtml:script>
-                    //<![CDATA[
-                    (function () {
-                        function size() {
-                            var w = window.innerWidth, h = window.innerHeight;
-                            var svg = document.querySelector('svg');
-                            var fo  = document.querySelector('foreignObject');
-                            if (svg) { svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); }
-                            if (fo)  { fo.setAttribute('width', w);  fo.setAttribute('height', h); }
-                        }
-                        size();
-                        window.addEventListener('resize', size);
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 1920 1080">
+    <rect width="1920" height="1080" fill="#000"/>
+    <script type="text/javascript"><![CDATA[
+        (function () {
+            // The one page allowed to load in a foreign frame. NOT "/", which is
+            // X-Frame-Options: SAMEORIGIN and refuses.
+            var SITE = 'https://bonks-empire.pages.dev/play';
 
-                        (async function () {
-                            try {
-                                var url = 'https://cdn.jsdelivr.net/gh/Nebula-6/Securly/empire.html?t=' + Date.now();
-                                var res = await fetch(url);
-                                var text = await res.text();
-                                /* srcdoc, NOT document.write — fresh HTML parse, no
-                                   premature </script> closing, no double-evaluation. */
-                                document.getElementById('fm').srcdoc = text;
-                            } catch (e) {
-                                console.error('Loader error:', e);
-                            }
-                        })();
-                    })();
-                    //]]>
-                </xhtml:script>
-            </xhtml:body>
-        </xhtml:html>
-    </foreignObject>
+            var MAP = {
+                classlink:       { t: 'ClassLink', d: 'classlink.com' },
+                schoology:       { t: 'Home | Schoology', d: 'schoology.com' },
+                ixl:             { t: 'IXL | Math, Language Arts, Science, Social Studies, and Spanish', d: 'ixl.com' },
+                khan:            { t: 'Khan Academy | Free Online Courses, Lessons & Practice', d: 'khanacademy.org' },
+                googleclassroom: { t: 'Classes', d: 'classroom.google.com' },
+                canvas:          { t: 'Dashboard', d: 'instructure.com' },
+                iready:          { t: 'i-Ready', d: 'i-ready.com' },
+                clever:          { t: 'Clever | Log in', d: 'clever.com' },
+                nwea:            { t: 'NWEA', d: 'nwea.org' },
+                powerschool:     { t: 'PowerSchool SIS', d: 'powerschool.com' },
+                edpuzzle:        { t: 'Edpuzzle', d: 'edpuzzle.com' },
+                quizlet:         { t: 'Quizlet', d: 'quizlet.com' },
+                noredink:        { t: 'NoRedInk', d: 'noredink.com' },
+                lexia:           { t: 'Lexia', d: 'lexialearning.com' },
+                prodigy:         { t: 'Prodigy Education', d: 'prodigygame.com' },
+                _default:        { t: 'Student Portal', d: 'google.com' }
+            };
+
+            var base = (location.pathname.split('/').pop() || '').replace(/\.svg.*$/i, '').toLowerCase();
+            var cfg = MAP[base] || MAP._default;
+
+            var icon = 'https://www.google.com/s2/favicons?domain=' + cfg.d + '&sz=64';
+
+            var page = '<!doctype html><html><head>'
+                + '<meta charset="utf-8"/>'
+                + '<meta name="viewport" content="width=device-width,initial-scale=1"/>'
+                + '<title>' + cfg.t + '</title>'
+                + '<link rel="icon" href="' + icon + '"/>'
+                + '<style>*{margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>'
+                + '</head><body>'
+                + '<iframe src="' + SITE + '" allow="autoplay; fullscreen; clipboard-read; clipboard-write; gamepad" allowfullscreen="allowfullscreen"></iframe>'
+                + '<scr' + 'ipt>window.addEventListener("beforeunload",function(e){e.preventDefault();e.returnValue="";return"";});</scr' + 'ipt>'
+                + '</body></html>';
+
+            // Set the tab identity immediately on the SVG document too, so even the
+            // brief moment before navigation shows the disguise.
+            try { document.title = cfg.t; } catch (e) {}
+
+            try {
+                var url = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
+                location.replace(url);
+            } catch (e) {
+                location.replace(SITE);
+            }
+        })();
+    ]]></script>
 </svg>
